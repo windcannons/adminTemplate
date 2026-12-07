@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { NButton, NPopconfirm, NTag } from 'naive-ui';
 import { enableStatusRecord } from '@/constants/business';
-import { fetchGetRoleList } from '@/service/api';
+import { fetchDeleteRoles, fetchGetRoleList } from '@/service/api';
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { defaultTransform, useNaivePaginatedTable, useTableOperate } from '@/hooks/common/table';
@@ -115,17 +115,20 @@ const {
 } = useTableOperate(data, 'id', getData);
 
 async function handleBatchDelete() {
-  // request
-  console.log(checkedRowKeys.value);
+  const ids = checkedRowKeys.value.map(Number);
+  const { error } = await fetchDeleteRoles(ids);
 
-  onBatchDeleted();
+  if (!error) {
+    onBatchDeleted();
+  }
 }
 
-function handleDelete(id: number) {
-  // request
-  console.log(id);
+async function handleDelete(id: number) {
+  const { error } = await fetchDeleteRoles([id]);
 
-  onDeleted();
+  if (!error) {
+    onDeleted();
+  }
 }
 
 function edit(id: number) {

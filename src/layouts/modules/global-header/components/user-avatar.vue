@@ -1,56 +1,30 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { VNode } from 'vue';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
 import { useSvgIcon } from '@/hooks/common/icon';
 import { useRouterPush } from '@/hooks/common/router';
+
 
 defineOptions({
   name: 'UserAvatar'
 });
 
 const authStore = useAuthStore();
-const { routerPushByKey, toLogin } = useRouterPush();
+const { toLogin } = useRouterPush();
 const { SvgIconVNode } = useSvgIcon();
 
 function loginOrRegister() {
   toLogin();
 }
 
-type DropdownKey = 'user-center' | 'logout';
-
-type DropdownOption =
-  | {
-      key: DropdownKey;
-      label: string;
-      icon?: () => VNode;
-    }
-  | {
-      type: 'divider';
-      key: string;
-    };
-
-const options = computed(() => {
-  const opts: DropdownOption[] = [
-    {
-      label: $t('common.userCenter'),
-      key: 'user-center',
-      icon: SvgIconVNode({ icon: 'ph:user-circle', fontSize: 18 })
-    },
-    {
-      type: 'divider',
-      key: 'divider'
-    },
-    {
-      label: $t('common.logout'),
-      key: 'logout',
-      icon: SvgIconVNode({ icon: 'ph:sign-out', fontSize: 18 })
-    }
-  ];
-
-  return opts;
-});
+const options = computed(() => [
+  {
+    label: $t('common.logout'),
+    key: 'logout',
+    icon: SvgIconVNode({ icon: 'ph:sign-out', fontSize: 18 })
+  }
+]);
 
 function logout() {
   window.$dialog?.info({
@@ -64,13 +38,8 @@ function logout() {
   });
 }
 
-function handleDropdown(key: DropdownKey) {
-  if (key === 'logout') {
-    logout();
-  } else {
-    // If your other options are jumps from other routes, they will be directly supported here
-    routerPushByKey(key);
-  }
+function handleDropdown(key: string) {
+  if (key === 'logout') logout();
 }
 </script>
 

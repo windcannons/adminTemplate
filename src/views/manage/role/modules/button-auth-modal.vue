@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
+import { fetchGetRoleButtonIds, fetchUpdateRoleButtons } from '@/service/api';
 import { $t } from '@/locales';
 
 defineOptions({
@@ -50,14 +51,17 @@ async function getAllButtons() {
 const checks = shallowRef<number[]>([]);
 
 async function getChecks() {
-  console.log(props.roleId);
-  // request
-  checks.value = [1, 2, 3, 4, 5];
+  const { error, data } = await fetchGetRoleButtonIds(props.roleId);
+
+  if (!error) {
+    checks.value = data;
+  }
 }
 
-function handleSubmit() {
-  console.log(checks.value, props.roleId);
-  // request
+async function handleSubmit() {
+  const { error } = await fetchUpdateRoleButtons(props.roleId, [...checks.value]);
+
+  if (error) return;
 
   window.$message?.success?.($t('common.modifySuccess'));
 
@@ -69,8 +73,11 @@ function init() {
   getChecks();
 }
 
-// init
-init();
+watch(visible, value => {
+  if (value) {
+    init();
+  }
+});
 </script>
 
 <template>

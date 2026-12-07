@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import type { SelectOption } from 'naive-ui';
 import { enableStatusOptions, menuIconTypeOptions, menuTypeOptions } from '@/constants/business';
 import { getLocalIcons } from '@/utils/icon';
-import { fetchGetAllRoles } from '@/service/api';
+import { fetchCreateMenu, fetchGetAllRoles, fetchUpdateMenu } from '@/service/api';
 import { $t } from '@/locales';
 import { useFormRules, useNaiveForm } from '@/hooks/common/form';
 import SvgIcon from '@/components/custom/svg-icon.vue';
@@ -254,9 +254,12 @@ async function handleSubmit() {
 
   const params = getSubmitParams();
 
-  console.log('params: ', params);
+  const { error } = props.operateType === 'edit' && props.rowData
+    ? await fetchUpdateMenu(props.rowData.id, params)
+    : await fetchCreateMenu(params);
 
-  // request
+  if (error) return;
+
   window.$message?.success($t('common.updateSuccess'));
   closeDrawer();
   emit('submitted');

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
-import { fetchGetAllPages, fetchGetMenuTree } from '@/service/api';
+import { fetchGetAllPages, fetchGetMenuTree, fetchGetRoleMenuAuth, fetchUpdateRoleMenuAuth } from '@/service/api';
 import { $t } from '@/locales';
 
 defineOptions({
@@ -25,16 +25,18 @@ function closeModal() {
 const title = computed(() => $t('common.edit') + $t('page.manage.role.menuAuth'));
 
 const home = shallowRef('');
+const checks = shallowRef<number[]>([]);
 
 async function getHome() {
-  console.log(props.roleId);
+  const { error, data } = await fetchGetRoleMenuAuth(props.roleId);
 
-  home.value = 'home';
+  if (!error && data) {
+    home.value = data.home;
+    checks.value = data.menuIds;
+  }
 }
 
-async function updateHome(val: string) {
-  // request
-
+function updateHome(val: string) {
   home.value = val;
 }
 
@@ -67,17 +69,13 @@ async function getTree() {
   }
 }
 
-const checks = shallowRef<number[]>([]);
+async function handleSubmit() {
+  const { error } = await fetchUpdateRoleMenuAuth(props.roleId, {
+    home: home.value,
+    menuIds: [...checks.value]
+  });
 
-async function getChecks() {
-  console.log(props.roleId);
-  // request
-  checks.value = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
-}
-
-function handleSubmit() {
-  console.log(checks.value, props.roleId);
-  // request
+  if (error) return;
 
   window.$message?.success?.($t('common.modifySuccess'));
 
@@ -88,7 +86,6 @@ function init() {
   getHome();
   getPages();
   getTree();
-  getChecks();
 }
 
 watch(visible, val => {

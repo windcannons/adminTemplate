@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useBoolean } from '@sa/hooks';
 import { jsonClone } from '@sa/utils';
 import { enableStatusOptions } from '@/constants/business';
+import { fetchCreateRole, fetchUpdateRole } from '@/service/api';
 import { $t } from '@/locales';
 import { useFormRules, useNaiveForm } from '@/hooks/common/form';
 import ButtonAuthModal from './button-auth-modal.vue';
@@ -83,7 +84,13 @@ function closeDrawer() {
 
 async function handleSubmit() {
   await validate();
-  // request
+
+  const { error } = props.operateType === 'edit' && props.rowData
+    ? await fetchUpdateRole(props.rowData.id, model.value)
+    : await fetchCreateRole(model.value);
+
+  if (error) return;
+
   window.$message?.success($t('common.updateSuccess'));
   closeDrawer();
   emit('submitted');

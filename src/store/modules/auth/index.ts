@@ -128,6 +128,40 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     endLoading();
   }
 
+  /** 免验证登录令牌前缀 */
+  const MOCK_TOKEN_PREFIX = 'mock-token-';
+
+  /** 写入免验证登录的默认用户信息 */
+  function applyMockUserInfo(userName = 'Admin') {
+    const superRole = import.meta.env.VITE_STATIC_SUPER_ROLE || 'R_SUPER';
+
+    Object.assign(userInfo, {
+      userId: 'mock-user',
+      userName,
+      roles: [superRole],
+      buttons: []
+    });
+  }
+
+  /**
+   * 免验证登录：直接写入本地登录态并跳转，仅用于模板演示
+   *
+   * @param userName 用户名
+   * @param [redirect=true] 登录后是否跳转
+   */
+  async function loginWithoutVerify(userName = 'Admin', redirect = true) {
+    const mockToken = `${MOCK_TOKEN_PREFIX}${Date.now()}`;
+
+    localStg.set('token', mockToken);
+    localStg.set('refreshToken', mockToken);
+
+    token.value = mockToken;
+
+    applyMockUserInfo(userName);
+
+    await redirectFromLogin(redirect);
+  }
+
   async function loginByToken(loginToken: Api.Auth.LoginToken) {
     // 1. stored in the localStorage, the later requests need it in headers
     localStg.set('token', loginToken.token);
@@ -163,6 +197,14 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
 
     if (maybeToken) {
       token.value = maybeToken;
+
+      // 免验证登录的本地令牌，刷新后直接恢复默认用户信息
+      if (maybeToken.startsWith(MOCK_TOKEN_PREFIX)) {
+        applyMockUserInfo();
+
+        return;
+      }
+
       const pass = await getUserInfo();
 
       if (!pass) {
@@ -179,6 +221,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     loginLoading,
     resetStore,
     login,
+    loginWithoutVerify,
     initUserInfo
   };
 });

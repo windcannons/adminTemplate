@@ -356,7 +356,6 @@ declare namespace App {
         trigger: string;
         update: string;
         updateSuccess: string;
-        userCenter: string;
         yesOrNo: {
           yes: string;
           no: string;

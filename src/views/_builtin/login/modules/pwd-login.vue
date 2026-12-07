@@ -3,7 +3,6 @@ import { computed, reactive } from 'vue';
 import { loginModuleRecord } from '@/constants/app';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
-import { useFormRules, useNaiveForm } from '@/hooks/common/form';
 import { useRouterPush } from '@/hooks/common/router';
 
 defineOptions({
@@ -12,7 +11,6 @@ defineOptions({
 
 const authStore = useAuthStore();
 const { toggleLoginModule } = useRouterPush();
-const { formRef, validate } = useNaiveForm();
 
 interface FormModel {
   userName: string;
@@ -24,19 +22,8 @@ const model: FormModel = reactive({
   password: '123456'
 });
 
-const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
-  // inside computed to make locale reactive, if not apply i18n, you can define it without computed
-  const { formRules } = useFormRules();
-
-  return {
-    userName: formRules.userName,
-    password: formRules.pwd
-  };
-});
-
 async function handleSubmit() {
-  await validate();
-  await authStore.login(model.userName, model.password);
+  await authStore.loginWithoutVerify(model.userName);
 }
 
 type AccountKey = 'super' | 'admin' | 'user';
@@ -70,12 +57,12 @@ const accounts = computed<Account[]>(() => [
 ]);
 
 async function handleAccountLogin(account: Account) {
-  await authStore.login(account.userName, account.password);
+  await authStore.loginWithoutVerify(account.userName);
 }
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @keyup.enter="handleSubmit">
+  <NForm :model="model" size="large" :show-label="false" @keyup.enter="handleSubmit">
     <NFormItem path="userName">
       <NInput v-model:value="model.userName" :placeholder="$t('page.login.common.userNamePlaceholder')" />
     </NFormItem>
@@ -94,7 +81,7 @@ async function handleAccountLogin(account: Account) {
           {{ $t('page.login.pwdLogin.forgetPassword') }}
         </NButton>
       </div>
-      <NButton type="primary" size="large" round block :loading="authStore.loginLoading" @click="handleSubmit">
+      <NButton type="primary" size="large" round block @click="handleSubmit">
         {{ $t('common.confirm') }}
       </NButton>
       <div class="flex-y-center justify-between gap-12px">

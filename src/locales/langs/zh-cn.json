@@ -44,7 +44,6 @@
     "trigger": "触发",
     "update": "更新",
     "updateSuccess": "更新成功",
-    "userCenter": "个人中心",
     "yesOrNo": {
       "yes": "是",
       "no": "否"
@@ -225,12 +224,10 @@
     "login": "登录",
     "iframe-page": "外链页面",
     "home": "首页",
-    "user-center": "个人中心",
     "function": "功能示例",
     "function_request": "请求",
     "manage": "系统管理",
     "manage_user": "用户管理",
-    "manage_user-detail": "用户详情",
     "manage_role": "角色管理",
     "manage_menu": "菜单管理",
     "exception": "异常页",
