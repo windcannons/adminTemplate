@@ -1,0 +1,23 @@
+packages:
+  - 'packages/*'
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
+overrides:
+  vite: 'catalog:'
+  typescript: 'catalog:'
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  vue-demi: false
+shamefullyHoist: true
+ignoreWorkspaceRootCheck: true
+linkWorkspacePackages: true
+minimumReleaseAgeExclude:
+  - '@iconify/json@2.2.541 || 2.2.561'
+  - '@types/node@26.6.10'
+  - tailwind-merge@3.7.2 || 3.7.3
+  - vue-router@5.6.0
+  - '@vitejs/plugin-vue-jsx@5.1.7'
+  - '@vitejs/plugin-vue@6.1.1'
