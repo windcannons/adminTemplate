@@ -37,6 +37,9 @@ coverage
 package-lock.json
 yarn.lock
 
+# 自动生成的组件类型声明
+src/typings/components.d.ts
+
 .VSCodeCounter
 src-tauri/target
 .codegraph
