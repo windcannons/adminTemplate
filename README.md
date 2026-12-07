@@ -10,6 +10,9 @@
 ## 快速开始
 
 ```bash
+# 首次运行前复制环境变量
+cp .env.example .env
+
 # 安装依赖
 pnpm i
 
